@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>雷歐的異世界冒險｜互動小說閱讀器</title>
 <style>
   /* 線上開源注音字型作為備援（若電腦已安裝文鼎注音體，會優先使用本機文鼎注音體） */
@@ -27,7 +27,9 @@
     --badge-green-bg: #dcfce7;
     --badge-green-text: #15803d;
     --shadow-card: 0 8px 24px rgba(38, 36, 33, 0.08);
-    --font-size-read: 24px;
+    --font-size-base: clamp(19px, 1.3vw + 14.5px, 25px);
+    --font-size-offset: 0px;
+    --font-size-read: calc(var(--font-size-base) + var(--font-size-offset));
     --bpmf-font-primary: "文鼎中楷注音";
     --font-ui: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
     --font-kai-plain: "標楷體", "DFKai-SB", "BiauKai", "TW-Kai", "PingFang TC", "Noto Sans TC", serif;
@@ -39,12 +41,22 @@
     padding: 0;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     font-family: var(--font-ui);
     background: var(--bg-home);
     color: var(--text-main);
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button {
+    touch-action: manipulation;
   }
 
   body.reading-mode {
@@ -683,7 +695,7 @@
     background: rgba(250, 247, 239, 0.96);
     backdrop-filter: blur(10px);
     border-top: 1px solid #e2dac9;
-    padding: 10px 16px 12px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -4px 18px rgba(0,0,0,0.06);
     transition: transform 0.22s ease, opacity 0.22s ease;
   }
@@ -756,8 +768,8 @@
   /* 隱藏底部列時，右下角極小半透明喚出鈕 */
   .floating-restore-btn {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     z-index: 65;
     background: rgba(255, 255, 255, 0.85);
     border: 1px solid #d6cebc;
@@ -1058,40 +1070,210 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* ================= 平板與手機自適應排版 ================= */
+  .book-title {
+    font-size: clamp(24px, 5.2vw, 34px);
+  }
+
+  .reader-chap-title {
+    font-size: clamp(22px, 5vw, 32px);
+  }
+
   @media (max-width: 768px) {
+    .home-container {
+      padding: 22px 16px 64px;
+    }
     .book-hero {
       flex-direction: column;
       align-items: center;
       text-align: center;
+      gap: 20px;
+      padding-bottom: 24px;
+    }
+    .book-cover-wrap {
+      width: clamp(148px, 42vw, 190px);
+      height: auto;
+      aspect-ratio: 200 / 266;
     }
     .book-author-row, .book-tags, .book-stats, .hero-actions {
       justify-content: center;
     }
     .chapter-grid {
       grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
     }
     .reader-paper {
-      margin: 12px 10px 135px;
-      padding: 28px 20px 44px;
-    }
-    .reader-chap-title {
-      font-size: 25px;
+      margin: 12px 10px 120px;
+      padding: 26px 20px 42px;
     }
     .bottom-btn-row {
       grid-template-columns: 1fr 0.65fr 1.2fr 1fr 0.65fr;
-      gap: 5px;
+      gap: 6px;
     }
     .nav-big-btn {
-      font-size: 13px;
+      font-size: 14px;
       padding: 10px 4px;
+      min-height: 44px;
     }
     .form-grid {
       grid-template-columns: 1fr 1fr;
     }
   }
 
+  @media (max-width: 600px) {
+    .home-container {
+      padding: 16px 12px 56px;
+    }
+    .hero-actions {
+      width: 100%;
+    }
+    .hero-actions .btn-primary,
+    .hero-actions .btn-outline {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 16px;
+    }
+    .section-block {
+      margin-top: 26px;
+    }
+    .section-header h2,
+    .catalog-title-group h2 {
+      font-size: 20px;
+    }
+    .latest-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 12px 14px;
+    }
+    .latest-banner .chap-name {
+      font-size: 15px;
+    }
+    .volume-header {
+      padding: 12px 14px;
+    }
+    .volume-header .vol-name {
+      font-size: 16px;
+    }
+
+    /* 手機版閱讀頁頂部列：精簡兩列、好點不擋閱讀區 */
+    .reader-topbar {
+      padding: 7px 10px;
+    }
+    .reader-topbar-inner {
+      gap: 6px;
+    }
+    .top-controls {
+      gap: 5px;
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .top-btn {
+      padding: 6px 9px;
+      font-size: 13px;
+      border-radius: 7px;
+      min-height: 34px;
+    }
+    .progress-pill {
+      font-size: 12px;
+      padding: 5px 9px;
+    }
+
+    /* 手機版紙張區域與注音排版自動微調 */
+    .reader-paper {
+      margin: 8px 6px calc(92px + env(safe-area-inset-bottom, 0px));
+      padding: 20px 14px 36px;
+      border-radius: 10px;
+    }
+    body.bottom-hidden .reader-paper {
+      margin-bottom: 36px;
+    }
+    .reader-meta {
+      gap: 10px;
+      font-size: 13px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .reader-content {
+      line-height: 2.05;
+      letter-spacing: 0.04em;
+    }
+    .bpmf-on .reader-chap-title,
+    .bpmf-on .reader-content {
+      line-height: 2.15;
+      letter-spacing: 0.06em;
+    }
+    .reader-content p {
+      text-indent: 1.6em;
+      margin-bottom: 1em;
+    }
+    .reader-content .story-img-card {
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .chapter-end-divider {
+      margin-top: 28px;
+      padding-top: 18px;
+      font-size: 13px;
+    }
+
+    /* 手機版底部操作列：加大觸控區並隱藏桌面鍵盤說明 */
+    .reader-bottombar {
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-btn-row {
+      grid-template-columns: 1fr 0.68fr 1.05fr 1fr 0.68fr;
+      gap: 5px;
+    }
+    .nav-big-btn {
+      font-size: 13px;
+      padding: 9px 3px;
+      min-height: 44px;
+      border-radius: 8px;
+    }
+    .shortcut-hint,
+    .desktop-only-label {
+      display: none;
+    }
+
+    /* 手機版彈窗：避免 iOS 點擊輸入框自動放大 */
+    .modal-backdrop {
+      padding: 8px;
+    }
+    .modal-card {
+      max-height: 92dvh;
+      border-radius: 14px;
+    }
+    .modal-header {
+      padding: 14px 16px;
+    }
+    .modal-header h3 {
+      font-size: 17px;
+    }
+    .modal-body {
+      padding: 14px 14px;
+      gap: 14px;
+    }
+    .text-input, .select-input {
+      font-size: 16px;
+    }
+    .toast {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      font-size: 14px;
+      padding: 9px 18px;
+    }
+  }
+
   @media (max-width: 480px) {
     .chapter-grid {
+      grid-template-columns: 1fr;
+    }
+    .chapter-item {
+      min-height: 46px;
+      font-size: 15px;
+    }
+    .form-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -1194,7 +1376,7 @@
     <div class="reader-meta" id="readMeta"></div>
     <article class="reader-content" id="readContent"></article>
     <div class="chapter-end-divider" id="chapEndHint">
-      本章結束・按「右方向鍵」進入下一章
+      本章結束・點擊「下一章」或左右滑動切換章節
     </div>
   </main>
 
@@ -1203,7 +1385,7 @@
       <div class="bottom-btn-row">
         <button class="nav-big-btn" id="btnPrevChap">← 上一章</button>
         <button class="nav-big-btn" id="btnBottomCatalog">目錄</button>
-        <button class="nav-big-btn space-btn" id="btnSpaceScroll">往下看（空白鍵）</button>
+        <button class="nav-big-btn space-btn" id="btnSpaceScroll">往下看<span class="desktop-only-label">（空白鍵）</span></button>
         <button class="nav-big-btn" id="btnNextChap">下一章 →</button>
         <button class="nav-big-btn hide-btn" id="btnHideBottom">隱藏</button>
       </div>
@@ -1315,7 +1497,7 @@ let state = {
   currentChapterId: 1,
   readIds: [],
   reverseOrder: false,
-  fontSize: 24,
+  fontOffset: 0,
   isSpeaking: false,
   showBpmf: true,
   hideBottomBar: false,
@@ -1330,7 +1512,11 @@ try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
   if (saved.currentChapterId) state.currentChapterId = saved.currentChapterId;
   if (Array.isArray(saved.readIds)) state.readIds = saved.readIds;
-  if (saved.fontSize) state.fontSize = saved.fontSize;
+  if (typeof saved.fontOffset === 'number') {
+    state.fontOffset = Math.max(-6, Math.min(14, saved.fontOffset));
+  } else if (saved.fontSize) {
+    state.fontOffset = Math.max(-6, Math.min(14, saved.fontSize - 24));
+  }
   if (typeof saved.showBpmf === 'boolean') state.showBpmf = saved.showBpmf;
   if (typeof saved.hideBottomBar === 'boolean') state.hideBottomBar = saved.hideBottomBar;
   if (typeof saved.proofMode === 'boolean') state.proofMode = saved.proofMode;
@@ -1349,7 +1535,7 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       currentChapterId: state.currentChapterId,
       readIds: state.readIds,
-      fontSize: state.fontSize,
+      fontOffset: state.fontOffset,
       showBpmf: state.showBpmf,
       hideBottomBar: state.hideBottomBar,
       proofMode: state.proofMode,
@@ -1421,7 +1607,7 @@ function showToast(msg) {
 }
 
 function applyPreferences() {
-  document.documentElement.style.setProperty('--font-size-read', state.fontSize + 'px');
+  document.documentElement.style.setProperty('--font-size-offset', state.fontOffset + 'px');
   document.documentElement.style.setProperty('--bpmf-font-primary', '"' + state.bpmfFont.replace(/"/g, '') + '"');
 
   document.body.classList.toggle('bpmf-on', state.showBpmf);
@@ -2002,18 +2188,59 @@ btnResetRules.addEventListener('click', () => {
 });
 
 btnFontDown.addEventListener('click', () => {
-  state.fontSize = Math.max(18, state.fontSize - 2);
+  state.fontOffset = Math.max(-6, state.fontOffset - 2);
   applyPreferences();
   saveState();
-  showToast('字體已調小');
+  showToast(state.fontOffset === 0 ? '已恢復螢幕自動字級' : '字體已調小');
 });
 
 btnFontUp.addEventListener('click', () => {
-  state.fontSize = Math.min(36, state.fontSize + 2);
+  state.fontOffset = Math.min(14, state.fontOffset + 2);
   applyPreferences();
   saveState();
-  showToast('字體已放大');
+  showToast(state.fontOffset === 0 ? '已恢復螢幕自動字級' : '字體已放大');
 });
+
+// 手機觸控左右滑動換章（避開垂直捲動與文字選取）
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+
+readerView.addEventListener('touchstart', (e) => {
+  if (!bpmfModal.classList.contains('hidden')) return;
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+}, { passive: true });
+
+readerView.addEventListener('touchend', (e) => {
+  if (state.mode !== 'reader') return;
+  if (!bpmfModal.classList.contains('hidden')) return;
+  if (!touchStartTime || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  touchStartTime = 0;
+
+  if (dt < 550 && Math.abs(dx) > 85 && Math.abs(dy) < 42) {
+    const sel = window.getSelection ? window.getSelection().toString() : '';
+    if (sel) return;
+    if (dx < 0) {
+      if (state.currentChapterId < BOOK_DATA.chapters.length) {
+        openChapter(state.currentChapterId + 1);
+      } else {
+        showToast('已經是最後一章囉！');
+      }
+    } else {
+      if (state.currentChapterId > 1) {
+        openChapter(state.currentChapterId - 1);
+      } else {
+        showToast('已經是第一章囉！');
+      }
+    }
+  }
+}, { passive: true });
 
 btnSpeak.addEventListener('click', toggleSpeech);
 
